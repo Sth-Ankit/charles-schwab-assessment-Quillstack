@@ -1,0 +1,41 @@
+server:
+  port: ${PORT:8000}
+  shutdown: graceful
+  tomcat:
+    max-http-request-header-size: ${MAX_HTTP_HEADER_SIZE:16KB}
+spring:
+  lifecycle:
+    timeout-per-shutdown-phase: ${SHUTDOWN_TIMEOUT:20s}
+  datasource:
+    url: ${DATABASE_URL:jdbc:sqlite:./quillstack.db}
+    username: ${DATABASE_USER:}
+    password: ${DATABASE_PASSWORD:}
+    driver-class-name: ${DATABASE_DRIVER:org.sqlite.JDBC}
+  flyway:
+    enabled: ${FLYWAY_ENABLED:false}
+    locations: classpath:db/migration
+  data:
+    redis:
+      url: ${REDIS_URL:redis://localhost:6379/0}
+  threads:
+    virtual:
+      enabled: true
+quillstack:
+  worker-enabled: ${WORKER_ENABLED:true}
+  demo-mode: ${DEMO_MODE:false}
+  requester-token: ${REQUESTER_TOKEN:}
+  reviewer-token: ${REVIEWER_TOKEN:}
+  cors-origins: ${CORS_ORIGINS:http://localhost:3000,http://127.0.0.1:3000}
+  workspace-path: ${WORKSPACE_PATH:/workspace}
+  agent-provider: ${AGENT_PROVIDER:ollama}
+  ollama-url: ${OLLAMA_URL:http://localhost:11434}
+  ollama-model: ${OLLAMA_MODEL:qwen2.5-coder:0.5b}
+  ollama-timeout-seconds: ${OLLAMA_TIMEOUT_SECONDS:8}
+  rate-limit-enabled: ${RATE_LIMIT_ENABLED:true}
+  rate-limit-requests: ${RATE_LIMIT_REQUESTS:120}
+  rate-limit-window-seconds: ${RATE_LIMIT_WINDOW_SECONDS:60}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus

@@ -1,0 +1,136 @@
+openapi: 3.0.3
+info:
+  title: Quillstack API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8000
+paths:
+  /health/live:
+    get:
+      responses: { "200": { description: Live } }
+  /health/ready:
+    get:
+      responses:
+        { "200": { description: Ready }, "503": { description: Not ready } }
+  /api/v1/auth/profiles:
+    get:
+      responses: { "200": { description: Local demo profiles } }
+  /api/v1/links:
+    post:
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          {
+            application/json:
+              { schema: { $ref: "#/components/schemas/LinkCreate" } },
+          }
+      responses: { "200": { description: Created } }
+    get:
+      security: [{ bearerAuth: [] }]
+      responses: { "200": { description: Links } }
+  /api/v1/links/{id}:
+    get:
+      security: [{ bearerAuth: [] }]
+      parameters:
+        [
+          {
+            name: id,
+            in: path,
+            required: true,
+            schema: { type: string, format: uuid },
+          },
+        ]
+      responses: { "200": { description: Link } }
+    patch:
+      security: [{ bearerAuth: [] }]
+      parameters:
+        [
+          {
+            name: id,
+            in: path,
+            required: true,
+            schema: { type: string, format: uuid },
+          },
+        ]
+      responses: { "200": { description: Updated } }
+    delete:
+      security: [{ bearerAuth: [] }]
+      parameters:
+        [
+          {
+            name: id,
+            in: path,
+            required: true,
+            schema: { type: string, format: uuid },
+          },
+        ]
+      responses: { "204": { description: Deleted } }
+  /api/v1/links/{id}/analytics:
+    get:
+      security: [{ bearerAuth: [] }]
+      parameters:
+        [
+          {
+            name: id,
+            in: path,
+            required: true,
+            schema: { type: string, format: uuid },
+          },
+        ]
+      responses: { "200": { description: Click analytics } }
+  /r/{alias}:
+    get:
+      parameters:
+        [{ name: alias, in: path, required: true, schema: { type: string } }]
+      responses:
+        {
+          "301": { description: Redirect },
+          "302": { description: Redirect },
+          "404": { description: Not found },
+        }
+  /api/v1/workflows:
+    post:
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          {
+            application/json:
+              { schema: { $ref: "#/components/schemas/WorkflowCreate" } },
+          }
+      responses: { "200": { description: Workflow created } }
+    get:
+      security: [{ bearerAuth: [] }]
+      responses: { "200": { description: Workflows } }
+  /api/v1/workflows/{id}/approvals/{approvalId}/decision:
+    post:
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - {
+            name: approvalId,
+            in: path,
+            required: true,
+            schema: { type: string },
+          }
+      responses: { "200": { description: Decision accepted } }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
+  schemas:
+    LinkCreate:
+      type: object
+      required: [target_url]
+      properties:
+        target_url: { type: string, format: uri }
+        custom_alias: { type: string }
+        title: { type: string }
+        redirect_type: { type: integer }
+    WorkflowCreate:
+      type: object
+      required: [requirement]
+      properties:
+        requirement: { type: string }
+        scenario: { type: string, enum: [greenfield, brownfield, ambiguous] }
+        risk_level: { type: string }
